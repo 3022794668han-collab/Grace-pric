@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grace Textiles 价格查询</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f3f4f6;
+            padding: 14px;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .wrap {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px #00000018;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #111;
+            font-size: 20px;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 13px 14px;
+            font-size: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .tip {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .item-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0 8px;
+            color: #000;
+            word-break: break-all;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 10px 6px;
+            font-size: 14px;
+            text-align: left;
+        }
+        th {
+            background: #eff6ff;
+        }
+        .notfound {
+            color: #b91c1c;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h2>Grace Textiles 价格查询</h2>
+        <div class="tip">输入产品名，例：SQ-7；也可以产品+等级，例：sq7 vip</div>
+        <input id="searchInput" placeholder="输入产品名称 或 产品+等级(如 sq7 vip)..." />
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 全部数据：VVIP / VIP / AGENT / VS
+        const productData = [
+            { "item": "Grace Textiles WQ-10", "pcsBale": 10, "vvipPcs": 55000, "vvipBale": 550000, "vipPcs": 56000, "vipBale": 560000, "agentPcs": 57000, "agentBale": 570000, "vsPcs": 58000, "vsBale": 580000 },
+            { "item": "Grace Textiles WQ-10-F", "pcsBale": 10, "vvipPcs": 55000, "vvipBale": 550000, "vipPcs": 56000, "vipBale": 560000, "agentPcs": 57000, "agentBale": 570000, "vsPcs": 58000, "vsBale": 580000 },
+            { "item": "Grace Textiles 5X6 WQ-9", "pcsBale": 10, "vvipPcs": 42000, "vvipBale": 420000, "vipPcs": 43000, "vipBale": 430000, "agentPcs": 44000, "agentBale": 440000, "vsPcs": 45000, "vsBale": 450000 },
+            { "item": "Grace Textiles 5X6 WQ-8", "pcsBale": 10, "vvipPcs": 65000, "vvipBale": 650000, "vipPcs": 66000, "vipBale": 660000, "agentPcs": 68000, "agentBale": 680000, "vsPcs": 70000, "vsBale": 700000 },
+            { "item": "Grace Textiles 6X6 WQ-8", "pcsBale": 10, "vvipPcs": 75000, "vvipBale": 750000, "vipPcs": 76000, "vipBale": 760000, "agentPcs": 78000, "agentBale": 780000, "vsPcs": 80000, "vsBale": 800000 },
+            { "item": "Grace Textiles 5X6 WQ-7", "pcsBale": 10, "vvipPcs": 28600, "vvipBale": 286000, "vipPcs": 29600, "vipBale": 296000, "agentPcs": 30600, "agentBale": 306000, "vsPcs": 31000, "vsBale": 310000 },
+            { "item": "Grace Textiles 6X6 WQ-7", "pcsBale": 10, "vvipPcs": 38000, "vvipBale": 380000, "vipPcs": 39000, "vipBale": 390000, "agentPcs": 40000, "agentBale": 400000, "vsPcs": 40000, "vsBale": 400000 },
+            { "item": "Grace Textiles 6X6 WQ-7 L", "pcsBale": 10, "vvipPcs": 35000, "vvipBale": 350000, "vipPcs": 35000, "vipBale": 350000, "agentPcs": 35000, "agentBale": 350000, "vsPcs": 35000, "vsBale": 350000 },
+            { "item": "Grace Textiles SQ-8", "pcsBale": 25, "vvipPcs": 16500, "vvipBale": 412500, "vipPcs": 17200, "vipBale": 430000, "agentPcs": 17600, "agentBale": 440000, "vsPcs": 17800, "vsBale": 445000 },
+            { "item": "Grace Textiles SQ-7", "pcsBale": 30, "vvipPcs": 13000, "vvipBale": 390000, "vipPcs": 13400, "vipBale": 402000, "agentPcs": 13800, "agentBale": 414000, "vsPcs": 14000, "vsBale": 420000 },
+            { "item": "Grace Textiles SQ-7 (L)", "pcsBale": 30, "vvipPcs": 12000, "vvipBale": 360000, "vipPcs": 12000, "vipBale": 360000, "agentPcs": 12000, "agentBale": 360000, "vsPcs": 12000, "vsBale": 360000 },
+            { "item": "Grace Textiles SQ-7 (H)", "pcsBale": 25, "vvipPcs": 14000, "vvipBale": 350000, "vipPcs": 14200, "vipBale": 355000, "agentPcs": 14400, "agentBale": 360000, "vsPcs": 14500, "vsBale": 362500 },
+            { "item": "Grace Textiles MC 3*6", "pcsBale": 80, "vvipPcs": 10000, "vvipBale": 800000, "vipPcs": 10000, "vipBale": 800000, "agentPcs": 10000, "agentBale": 800000, "vsPcs": 10000, "vsBale": 800000 },
+            { "item": "Grace Textiles MC 4*6", "pcsBale": 60, "vvipPcs": 11500, "vvipBale": 690000, "vipPcs": 11500, "vipBale": 690000, "agentPcs": 11500, "agentBale": 690000, "vsPcs": 11500, "vsBale": 690000 },
+            { "item": "Grace Textiles MC 5*6", "pcsBale": 60, "vvipPcs": 13000, "vvipBale": 780000, "vipPcs": 13000, "vipBale": 780000, "agentPcs": 13000, "agentBale": 780000, "vsPcs": 13000, "vsBale": 780000 },
+            { "item": "Mattress Protecter 5+6", "pcsBale": 20, "vvipPcs": 40000, "vvipBale": 800000, "vipPcs": 41000, "vipBale": 820000, "agentPcs": 41500, "agentBale": 830000, "vsPcs": 42000, "vsBale": 840000 },
+            { "item": "Grace Textiles sheet-2", "pcsBale": 120, "vvipPcs": 8400, "vvipBale": 1008000, "vipPcs": 8500, "vipBale": 1020000, "agentPcs": 8600, "agentBale": 1032000, "vsPcs": 8800, "vsBale": 1056000 },
+            { "item": "Grace Textiles sheet-2 C", "pcsBale": 120, "vvipPcs": 9000, "vvipBale": 1080000, "vipPcs": 9100, "vipBale": 1092000, "agentPcs": 9200, "agentBale": 1104000, "vsPcs": 9200, "vsBale": 1104000 },
+            { "item": "Grace Textiles sheet-2 (B)", "pcsBale": 90, "vvipPcs": 11000, "vvipBale": 990000, "vipPcs": 11100, "vipBale": 999000, "agentPcs": 11200, "agentBale": 1008000, "vsPcs": 11400, "vsBale": 1026000 },
+            { "item": "Grace Textiles sheet-2 (B) 6X6", "pcsBale": 60, "vvipPcs": 14500, "vvipBale": 870000, "vipPcs": 14700, "vipBale": 882000, "agentPcs": 14800, "agentBale": 888000, "vsPcs": 14900, "vsBale": 894000 },
+            { "item": "Grace Textiles sheet-4A", "pcsBale": 60, "vvipPcs": 12100, "vvipBale": 726000, "vipPcs": 12300, "vipBale": 738000, "agentPcs": 12400, "agentBale": 744000, "vsPcs": 12500, "vsBale": 750000 },
+            { "item": "Grace Textiles sheet-4AN", "pcsBale": 80, "vvipPcs": 12100, "vvipBale": 968000, "vipPcs": 12300, "vipBale": 984000, "agentPcs": 12400, "agentBale": 992000, "vsPcs": 12500, "vsBale": 1000000 },
+            { "item": "Grace Textiles sheet-4B (5*6)", "pcsBale": 50, "vvipPcs": 15000, "vvipBale": 750000, "vipPcs": 15200, "vipBale": 760000, "agentPcs": 15300, "agentBale": 765000, "vsPcs": 15400, "vsBale": 770000 },
+            { "item": "Grace Textiles sheet-4B (6X6)", "pcsBale": 50, "vvipPcs": 18500, "vvipBale": 925000, "vipPcs": 18600, "vipBale": 930000, "agentPcs": 18700, "agentBale": 935000, "vsPcs": 18800, "vsBale": 940000 },
+            { "item": "Grace Textiles sheet-4BN (5*6)", "pcsBale": 60, "vvipPcs": 15000, "vvipBale": 900000, "vipPcs": 15200, "vipBale": 912000, "agentPcs": 15300, "agentBale": 918000, "vsPcs": 15400, "vsBale": 924000 },
+            { "item": "Grace Textiles sheet-4BN (6*6)", "pcsBale": 80, "vvipPcs": 18500, "vvipBale": 1480000, "vipPcs": 18600, "vipBale": 1488000, "agentPcs": 18700, "agentBale": 1496000, "vsPcs": 18800, "vsBale": 1504000 },
+            { "item": "Grace Textiles sheet-4BD", "pcsBale": 60, "vvipPcs": 15500, "vvipBale": 930000, "vipPcs": 15700, "vipBale": 942000, "agentPcs": 15800, "agentBale": 948000, "vsPcs": 15900, "vsBale": 954000 },
+            { "item": "Grace Textiles sheet-4C", "pcsBale": 80, "vvipPcs": 13000, "vvipBale": 1040000, "vipPcs": 13100, "vipBale": 1048000, "agentPcs": 13200, "agentBale": 1056000, "vsPcs": 13300, "vsBale": 1064000 },
+            { "item": "Grace Textiles sheet-4D", "pcsBale": 60, "vvipPcs": 23000, "vvipBale": 1380000, "vipPcs": 23500, "vipBale": 1410000, "agentPcs": 24000, "agentBale": 1440000, "vsPcs": 25000, "vsBale": 1500000 },
+            { "item": "Grace Textiles sheet-4DE", "pcsBale": 27, "vvipPcs": 45000, "vvipBale": 1215000, "vipPcs": 46000, "vipBale": 1242000, "agentPcs": 47000, "agentBale": 1269000, "vsPcs": 48000, "vsBale": 1296000 },
+            { "item": "Grace Textiles sheet-4DT", "pcsBale": 32, "vvipPcs": 30000, "vvipBale": 960000, "vipPcs": 31000, "vipBale": 992000, "agentPcs": 32000, "agentBale": 1024000, "vsPcs": 33000, "vsBale": 1056000 },
+            { "item": "Grace Textiles sheet-4DT Plus", "pcsBale": 15, "vvipPcs": 70000, "vvipBale": 1050000, "vipPcs": 73000, "vipBale": 1095000, "agentPcs": 75000, "agentBale": 1125000, "vsPcs": 78000, "vsBale": 1170000 },
+            { "item": "Grace Textiles sheet-4H", "pcsBale": 12, "vvipPcs": 70000, "vvipBale": 840000, "vipPcs": 72000, "vipBale": 864000, "agentPcs": 75000, "agentBale": 900000, "vsPcs": 75000, "vsBale": 900000 },
+            { "item": "Grace Textiles sheet-4K", "pcsBale": 20, "vvipPcs": 90000, "vvipBale": 1800000, "vipPcs": 92000, "vipBale": 1840000, "agentPcs": 94000, "agentBale": 1880000, "vsPcs": 95000, "vsBale": 1900000 },
+            { "item": "Grace Textiles sheet-4N", "pcsBale": 25, "vvipPcs": 80000, "vvipBale": 2000000, "vipPcs": 82000, "vipBale": 2050000, "agentPcs": 84000, "agentBale": 2100000, "vsPcs": 86000, "vsBale": 2150000 },
+            { "item": "Grace Textiles sheet 10-piece set", "pcsBale": 5, "vvipPcs": 140000, "vvipBale": 700000, "vipPcs": 143000, "vipBale": 715000, "agentPcs": 146000, "agentBale": 730000, "vsPcs": 148000, "vsBale": 740000 },
+            { "item": "Grace Textiles sheet 12-piece set", "pcsBale": 5, "vvipPcs": 130000, "vvipBale": 650000, "vipPcs": 133000, "vipBale": 665000, "agentPcs": 136000, "agentBale": 680000, "vsPcs": 138000, "vsBale": 690000 },
+            { "item": "Grace Textiles 床盖Fitted Sheet (BC-1)", "pcsBale": 15, "vvipPcs": 55000, "vvipBale": 825000, "vipPcs": 56000, "vipBale": 840000, "agentPcs": 57000, "agentBale": 855000, "vsPcs": 58000, "vsBale": 870000 },
+            { "item": "Grace Textiles 床盖Fitted Sheet (BC-3)", "pcsBale": 12, "vvipPcs": 60000, "vvipBale": 720000, "vipPcs": 62000, "vipBale": 744000, "agentPcs": 65000, "agentBale": 780000, "vsPcs": 65000, "vsBale": 780000 },
+            { "item": "Grace Textiles 床盖Fitted Sheet (BC-4)", "pcsBale": 12, "vvipPcs": 75000, "vvipBale": 900000, "vipPcs": 77000, "vipBale": 924000, "agentPcs": 80000, "agentBale": 960000, "vsPcs": 80000, "vsBale": 960000 },
+            { "item": "Grace Textiles Pillow core1", "pcsBale": 10, "vvipPcs": 7000, "vvipBale": 70000, "vipPcs": 7200, "vipBale": 72000, "agentPcs": 7300, "agentBale": 73000, "vsPcs": 7500, "vsBale": 75000 },
+            { "item": "Grace Textiles pillow2", "pcsBale": 10, "vvipPcs": 8000, "vvipBale": 80000, "vipPcs": 8000, "vipBale": 80000, "agentPcs": 8500, "agentBale": 85000, "vsPcs": 8500, "vsBale": 85000 },
+            { "item": "Grace Textiles pillow3", "pcsBale": 10, "vvipPcs": 8750, "vvipBale": 87500, "vipPcs": 8850, "vipBale": 88500, "agentPcs": 9000, "agentBale": 90000, "vsPcs": 9250, "vsBale": 92500 },
+            { "item": "Grace Textiles pillow GQD-2", "pcsBale": 10, "vvipPcs": 6500, "vvipBale": 65000, "vipPcs": 6500, "vipBale": 65000, "agentPcs": 6500, "agentBale": 65000, "vsPcs": 6500, "vsBale": 65000 },
+            { "item": "Grace Textiles pillow-H", "pcsBale": 10, "vvipPcs": 9500, "vvipBale": 95000, "vipPcs": 9500, "vipBale": 95000, "agentPcs": 9500, "agentBale": 95000, "vsPcs": 9500, "vsBale": 95000 },
+            { "item": "Grace Textiles pillow4", "pcsBale": 10, "vvipPcs": 4500, "vvipBale": 45000, "vipPcs": 4600, "vipBale": 46000, "agentPcs": 4800, "agentBale": 48000, "vsPcs": 5000, "vsBale": 50000 },
+            { "item": "BABY RECEIVER", "pcsBale": 30, "vvipPcs": 22000, "vvipBale": 660000, "vipPcs": 23000, "vipBale": 690000, "agentPcs": 24000, "agentBale": 720000, "vsPcs": 25000, "vsBale": 750000 },
+            { "item": "Grace Textiles Blanket-2kg", "pcsBale": 80, "vvipPcs": 16000, "vvipBale": 1280000, "vipPcs": 16000, "vipBale": 1280000, "agentPcs": 16000, "agentBale": 1280000, "vsPcs": 16500, "vsBale": 1320000 },
+            { "item": "Grace Textiles Blanket-3.5kg", "pcsBale": 50, "vvipPcs": 26500, "vvipBale": 1325000, "vipPcs": 26500, "vipBale": 1325000, "agentPcs": 26500, "agentBale": 1325000, "vsPcs": 27000, "vsBale": 1350000 },
+            { "item": "Grace Textiles Blanket-5.0kg", "pcsBale": 15, "vvipPcs": 38500, "vvipBale": 577500, "vipPcs": 38500, "vipBale": 577500, "agentPcs": 38500, "agentBale": 577500, "vsPcs": 39000, "vsBale": 585000 },
+            { "item": "Grace Textiles Blanket-8.0kg", "pcsBale": 15, "vvipPcs": 43500, "vvipBale": 652500, "vipPcs": 43500, "vipBale": 652500, "agentPcs": 43500, "agentBale": 652500, "vsPcs": 44000, "vsBale": 660000 },
+            { "item": "Grace Textiles Blanket-10kg", "pcsBale": 30, "vvipPcs": 50000, "vvipBale": 1500000, "vipPcs": 50000, "vipBale": 1500000, "agentPcs": 50000, "agentBale": 1500000, "vsPcs": 50500, "vsBale": 1515000 },
+            { "item": "Grace Textiles Blanket-12kg", "pcsBale": 10, "vvipPcs": 64000, "vvipBale": 640000, "vipPcs": 64000, "vipBale": 640000, "agentPcs": 64000, "agentBale": 640000, "vsPcs": 65000, "vsBale": 650000 },
+            { "item": "Grace Textiles Blanket-2kg children", "pcsBale": 60, "vvipPcs": 6500, "vvipBale": 390000, "vipPcs": 6500, "vipBale": 390000, "agentPcs": 6500, "agentBale": 390000, "vsPcs": 6500, "vsBale": 390000 },
+            { "item": "Grace Textiles Blanket-3.5kg children", "pcsBale": 40, "vvipPcs": 8000, "vvipBale": 320000, "vipPcs": 8000, "vipBale": 320000, "agentPcs": 8000, "agentBale": 320000, "vsPcs": 8000, "vsBale": 320000 },
+            { "item": "Grace Textiles Royal Blanket-4.0kg", "pcsBale": 40, "vvipPcs": 25000, "vvipBale": 1000000, "vipPcs": 25500, "vipBale": 1020000, "agentPcs": 26000, "agentBale": 1040000, "vsPcs": 26500, "vsBale": 1060000 },
+            { "item": "Grace Textiles Blanket-5.0kg children", "pcsBale": 20, "vvipPcs": 9500, "vvipBale": 190000, "vipPcs": 9500, "vipBale": 190000, "agentPcs": 9500, "agentBale": 190000, "vsPcs": 9500, "vsBale": 190000 },
+            { "item": "Grace Textiles Blanket-10kg children", "pcsBale": 20, "vvipPcs": 12000, "vvipBale": 240000, "vipPcs": 12000, "vipBale": 240000, "agentPcs": 12000, "agentBale": 240000, "vsPcs": 12000, "vsBale": 240000 },
+            { "item": "Grace Textiles Double sided blanket", "pcsBale": 5, "vvipPcs": 110000, "vvipBale": 550000, "vipPcs": 111000, "vipBale": 555000, "agentPcs": 113000, "agentBale": 565000, "vsPcs": 115000, "vsBale":575000 },
+            { "item": "Grace Textiles Foam CURT-1", "pcsBale": 150, "vvipPcs": 6400, "vvipBale": 960000, "vipPcs": 6500, "vipBale": 975000, "agentPcs":6600, "agentBale": 975000, "vsPcs": 6700, "vsBale": 1050000 },
+            { "item": "Grace Textiles Curtain N1", "pcsBale": 50, "vvipPcs": 21000, "vvipBale": 1050000, "vipPcs": 21500, "vipBale": 1075000, "agentPcs": 22000, "agentBale": 1100000, "vsPcs": 22500, "vsBale": 1125000 },
+            { "item": "Grace Textiles Foam CURT-2", "pcsBale": 120, "vvipPcs": 7800, "vvipBale": 936000, "vipPcs": 7900, "vipBale": 948000, "agentPcs": 8000, "agentBale": 960000, "vsPcs": 8100, "vsBale": 972000 },
+            { "item": "Grace Textiles CURTAIN-N2", "pcsBale": 50, "vvipPcs": 23000, "vvipBale": 1150000, "vipPcs": 23500, "vipBale": 1175000, "agentPcs": 24000, "agentBale": 1200000, "vsPcs": 24500, "vsBale": 1225000 },
+            { "item": "Grace Textiles Foam CURT-3", "pcsBale": 210, "vvipPcs": 5000, "vvipBale": 1050000, "vipPcs": 5100, "vipBale": 1071000, "agentPcs": 5200, "agentBale": 1092000, "vsPcs": 5300, "vsBale": 1113000 },
+            { "item": "Grace Textiles Real Wax-6Yards", "pcsBale": 100, "vvipPcs": 9900, "vvipBale": 990000, "vipPcs": 10000, "vipBale": 1000000, "agentPcs": 10100, "agentBale": 1010000, "vsPcs": 10200, "vsBale": 1020000 },
+            { "item": "Grace Textiles Real Wax-6C", "pcsBale": 100, "vvipPcs": 9300, "vvipBale": 930000, "vipPcs": 9300, "vipBale": 930000, "agentPcs": 9300, "agentBale": 930000, "vsPcs": 9300, "vsBale": 930000 },
+            { "item": "mix and match-4", "pcsBale": 27, "vvipPcs": 30000, "vvipBale": 810000, "vipPcs": 31000, "vipBale": 837000, "agentPcs": 31500, "agentBale": 850500, "vsPcs": 32000, "vsBale": 864000 },
+            { "item": "mix and match-6", "pcsBale": 27, "vvipPcs": 40000, "vvipBale": 1080000, "vipPcs": 41000, "vipBale": 1107000, "agentPcs": 41500, "agentBale": 1120500, "vsPcs": 42000, "vsBale": 1134000 },
+            { "item": "印花朝拜垫MUSILIN CARPET", "pcsBale": 60, "vvipPcs": 13000, "vvipBale": 780000, "vipPcs": 13000, "vipBale": 780000, "agentPcs": 13000, "agentBale": 780000, "vsPcs": 13000, "vsBale": 780000 },
+            { "item": "Grace Textiles Regular Towel", "pcsBale": 120, "vvipPcs": 4800, "vvipBale": 576000, "vipPcs": 5000, "vipBale": 600000, "agentPcs": 5200, "agentBale": 624000, "vsPcs": 5500, "vsBale": 660000 },
+            { "item": "Grace Textiles Big Towel", "pcsBale": 120, "vvipPcs": 8800, "vvipBale": 1056000, "vipPcs": 9000, "vipBale": 1080000, "agentPcs": 9200, "agentBale": 1104000, "vsPcs": 9500, "vsBale": 1140000 },
+            { "item": "duvet blanket", "pcsBale": 20, "vvipPcs": 24000, "vvipBale": 480000, "vipPcs": 25000, "vipBale": 500000, "agentPcs": 26000, "agentBale": 520000, "vsPcs": 27000, "vsBale": 540000 }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const resultDiv = document.getElementById('result');
+
+        // 等级映射
+        const levelMap = {
+            'v-vip': 'vvip',
+            'vvip': 'vvip',
+            'vip': 'vip',
+            'agent': 'agent',
+            'vs': 'vs'
+        };
+
+        // 标准化输入：转小写，统一连字符为普通减号，压缩空格
+        function normalizeInput(s) {
+            return s.toLowerCase()
+                .replace(/[\u2010-\u2015]/g, '-')   // 特殊连字符转普通减号
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // 用于匹配的紧凑形式：只保留字母和数字，忽略连字符、空格、括号等
+        function compactName(s) {
+            return s.toLowerCase()
+                .replace(/[\u2010-\u2015-]/g, '')   // 去掉各种连字符
+                .replace(/\s+/g, '');
+        }
+
+        function render(list, filterLevel = null) {
+            resultDiv.innerHTML = '';
+            if (list.length === 0) {
+                resultDiv.innerHTML = `<div class="notfound">未找到匹配产品</div>`;
+                return;
+            }
+            list.forEach(p => {
+                const div = document.createElement('div');
+                let rowsHtml = '';
+                if (filterLevel) {
+                    const lv = filterLevel;
+                    rowsHtml += `<tr><td>${lv.toUpperCase()}</td><td>${p[lv + 'Pcs'].toLocaleString()}</td><td>${p[lv + 'Bale'].toLocaleString()}</td><td>${p.pcsBale}</td></tr>`;
+                } else {
+                    rowsHtml += `
+                        <tr><td>V-VIP</td><td>${p.vvipPcs.toLocaleString()}</td><td>${p.vvipBale.toLocaleString()}</td><td>${p.pcsBale}</td></tr>
+                        <tr><td>VIP</td><td>${p.vipPcs.toLocaleString()}</td><td>${p.vipBale.toLocaleString()}</td><td>${p.pcsBale}</td></tr>
+                        <tr><td>AGENT</td><td>${p.agentPcs.toLocaleString()}</td><td>${p.agentBale.toLocaleString()}</td><td>${p.pcsBale}</td></tr>
+                        <tr><td>VS</td><td>${p.vsPcs.toLocaleString()}</td><td>${p.vsBale.toLocaleString()}</td><td>${p.pcsBale}</td></tr>`;
+                }
+                div.innerHTML = `
+                    <div class="item-title">${p.item}</div>
+                    <table>
+                        <tr><th>档次</th><th>单只价格</th><th>每包总价</th><th>每包数量</th></tr>
+                        ${rowsHtml}
+                    </table>
+                `;
+                resultDiv.appendChild(div);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const raw = normalizeInput(e.target.value);
+            if (!raw) {
+                resultDiv.innerHTML = '';
+                return;
+            }
+
+            const parts = raw.split(' ');
+            let findLevel = null;
+            let searchWord = compactName(raw);
+
+            const lastWord = parts[parts.length - 1];
+            if (levelMap[lastWord]) {
+                findLevel = levelMap[lastWord];
+                searchWord = compactName(parts.slice(0, -1).join(' '));
+            }
+
+            const filter = productData.filter(x => compactName(x.item).includes(searchWord));
+            render(filter, findLevel);
+        });
+    </script>
+</body>
+</html>
